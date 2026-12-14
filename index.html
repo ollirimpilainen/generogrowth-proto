@@ -101,7 +101,7 @@ html.liike .on .haivy { opacity: 1; }
 </style>
 <script>
 /* Intro tulossa: piilotetaan sivu ensimmäiseen piirtoon asti, ettei se välähdä ennen introa (intro.js poistaa luokan). */
-try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('genero-intro'))
+try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
   document.documentElement.classList.add('intro-tulossa'); } catch (e) {}
 </script>
 </head>
@@ -298,13 +298,16 @@ window.GENERO_LOGO = {"kirjaimet": ["M70.7,3.2v11.5C64.7,6,55.3.6,43.1.6,18.6.6.
    1) 0 ja 0,7 s välillä sanamerkki täyttyy harmaasta mustaksi vasemmalta oikealle (lataus).
    2) 0,65 ja 1,45 s välillä kasvuviiva piirtyy, ja piste ponnahtaa sen päähän.
    3) 1,8 ja 2,5 s välillä logo lentää headerin logon paikalle, ja pohja liukuu ylös heron päältä.
-   Vain ensimmäisellä käynnillä istunnon aikana; klikkaus, vieritys tai näppäin ohittaa; vähennetyssä liikkeessä ei introa.
+   Joka latauksella (Olli 14.12.); klikkaus, vieritys tai näppäin ohittaa; vähennetyssä liikkeessä ei introa.
    Logon polut tulevat julkaisuskriptiltä (window.GENERO_LOGO), joten logo on sama kuin headerissa. */
 (function () {
   var L = window.GENERO_LOGO;
   var pois = function () { document.documentElement.classList.remove('intro-tulossa'); };
   if (!L || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return pois();
-  try { if (sessionStorage.getItem('genero-intro')) return pois(); sessionStorage.setItem('genero-intro', '1'); } catch (e) {}
+  /* Olli 14.12.: "alkuanimaatio olisi kiva jos tulee aina kun refreshaa sivun": intro joka latauksella, ei enää
+     kerran istunnossa. Sivu aloitetaan ylhäältä, jotta logo lentää näkyvissä olevaan headeriin. */
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  window.scrollTo(0, 0);
   var KESTO = 2550;
   window.__intro = 2000;                         /* liike.js: heron otsikko nousee tästä hetkestä */
 
