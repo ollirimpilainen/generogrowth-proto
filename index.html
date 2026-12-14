@@ -642,14 +642,38 @@ window.GENERO_LOGO = {"kirjaimet": ["M70.7,3.2v11.5C64.7,6,55.3.6,43.1.6,18.6.6.
     }
   }
 
-  /* 7 Huippu: 2016 nousee rajauksen takaa, lainauskaista nousee perässä. */
+  /* 7 Huippu (Beamex). Olli 14.12.: "lisää beamex-osioon liike samaan tyyliin". Samat liikkeet kuin muualla sivulla:
+     2016 nousee rajauksen takaa (kuten jättisanat), kenen kanssa nousee perässä, +382 % laskee nollasta (kuten tulokset),
+     kuva liikkuu hitaammin kuin sivu (parallaksi kuten ovissa) ja lainauksen sanat tulevat esiin lukujärjestyksessä
+     (kuten ingressi), nimi ja linkki nousevat viimeisinä. */
   var huippu = osio('Beamexin kanssa alkoi');
   if (huippu) {
-    var vuosi = huippu.querySelector('.mega');
+    var kuva = huippu.children[0], kaista = huippu.children[1];
+    var vuosi = kuva.querySelector('.mega');
     vuosi && vuosi.classList.add('maski');
-    var kaista = huippu.children[1];
-    kaista && (kaista.classList.add('nousu'), kaista.style.setProperty('--v', '200ms'));
-    havainnoi(huippu.children[0]); havainnoi(kaista);
+    var kenen = vuosi && vuosi.nextElementSibling;
+    kenen && merkitse([kenen], 'nousu', 0, 350);
+    var tulos = kuva.querySelector('.d');
+    tulos && merkitse([].slice.call(tulos.parentElement.children), 'nousu', 120, 200);
+    laskuriosio(huippu, '.d');
+    if (!hiljaa) {
+      var liu = function () {
+        var r = kuva.getBoundingClientRect(), h = window.innerHeight;
+        var p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - h / 2) / (h / 2 + r.height / 2)));
+        kuva.style.backgroundPosition = 'center ' + (60 + p * 20).toFixed(1) + '%';
+      };
+      window.addEventListener('scroll', function () { requestAnimationFrame(liu); }, { passive: true });
+      liu();
+    }
+    var sisus = kaista && kaista.querySelector('.in');
+    if (sisus) {
+      var lainaus = sisus.children[0], n2 = 0;
+      lainaus.innerHTML = lainaus.innerHTML.trim().split(/\s+/).map(function (sana) {
+        return '<span class="sana" style="--v:' + (n2++ * 22) + 'ms">' + sana + '</span>';
+      }).join(' ');
+      sisus.children[1] && merkitse([].slice.call(sisus.children[1].children), 'nousu', 90, n2 * 22 + 100);
+    }
+    havainnoi(kuva); havainnoi(kaista);
   }
 
   /* 8 Tulokset: rivit porrastetusti, luvut laskevat, kuvapino levittyy hoverissa. */
