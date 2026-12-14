@@ -7,6 +7,81 @@
 <title>Generogrowth.com etusivu, hi-fi v1 (prototyyppi)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
 <style>html,body{margin:0;background:#fff} .sivu{width:1440px;margin:0 auto}</style>
+<style>
+/* Etusivun liikekerros (Olli 14.12.2026: "Kyllä, toteuta"). Vain GitHub Pages -versiossa; kangas pysyy staattisena.
+   Idea: viiva kertoo, piste vastaa. Sisältö tulee esiin kerran, kun osio tulee näkyviin. Kaikki säännöt ovat
+   html.liike-luokan alla, ja luokka lisätään vain, jos käyttäjä ei ole pyytänyt vähennettyä liikettä. */
+:root { --eo: cubic-bezier(.23, 1, .32, 1); --eio: cubic-bezier(.77, 0, .175, 1); }
+
+/* Vähennetty liike: ei piirtymistä eikä siirtymiä, sivu näkyy valmiina. */
+@media (prefers-reduced-motion: reduce) {
+  .draw, .pop, .lognauha { animation: none !important; }
+}
+
+/* Painikkeet tuntuvat painalluksessa (kaikille, myös vähennetyssä liikkeessä tämä on palautetta, ei liikettä). */
+.btn { transition: transform 160ms var(--eo); }
+.btn:active { transform: scale(.97); }
+
+/* Nousu: osio tai rivi nousee 24 px ja häivyttyy esiin. --v = porrastus. */
+html.liike .nousu { opacity: 0; transform: translateY(24px);
+  transition: opacity 600ms var(--eo) var(--v, 0ms), transform 900ms var(--eo) var(--v, 0ms); }
+html.liike .on .nousu, html.liike .nousu.on { opacity: 1; transform: none; }
+
+/* Sivulta: sisältöhubin kortit liukuvat oikealta. */
+html.liike .sivulta { opacity: 0; transform: translateX(64px);
+  transition: opacity 600ms var(--eo) var(--v, 0ms), transform 900ms var(--eo) var(--v, 0ms); }
+html.liike .on .sivulta { opacity: 1; transform: none; }
+
+/* Maski: jättisana nousee rajauksen takaa. */
+html.liike .maski { clip-path: inset(100% -10% -30% -10%); transform: translateY(32px);
+  transition: clip-path 900ms var(--eo) var(--v, 0ms), transform 900ms var(--eo) var(--v, 0ms); }
+html.liike .on .maski, html.liike .maski.on { clip-path: inset(-30% -10% -30% -10%); transform: none; }
+
+/* Herootsikon rivit nousevat rajauksen takaa yksi kerrallaan. */
+html.liike .rivi { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+html.liike .rivi > span { display: inline-block; transform: translateY(110%);
+  transition: transform 900ms var(--eo) var(--v, 0ms); }
+html.liike .on .rivi > span { transform: none; }
+
+/* Ingressin sanat tulevat esiin lukujärjestyksessä. */
+html.liike .sana { display: inline-block; opacity: 0; transform: translateY(.35em);
+  transition: opacity 600ms var(--eo) var(--v, 0ms), transform 600ms var(--eo) var(--v, 0ms); }
+html.liike .on .sana { opacity: 1; transform: none; }
+
+/* Viiva piirtyy, piste tulee viimeisenä (kankaan latausanimaatio korvataan näkyviin tulolla). */
+html.liike .draw { animation: none; stroke-dashoffset: var(--l);
+  transition: stroke-dashoffset 1400ms var(--eio) var(--v, 150ms); }
+html.liike .on .draw { stroke-dashoffset: 0; }
+html.liike .pop { animation: none; opacity: 0; transform: scale(.4);
+  transition: opacity 300ms var(--eo) var(--pv, 1350ms), transform 500ms var(--eo) var(--pv, 1350ms); }
+html.liike .on .pop { opacity: 1; transform: none; }
+
+/* Portaat nousevat lattiasta. */
+html.liike .porras { clip-path: inset(100% 0 0 0);
+  transition: clip-path 900ms var(--eo) var(--v, 0ms); }
+html.liike .on .porras { clip-path: inset(0 0 0 0); }
+
+/* Tulosrivin kuvapino levittyy hoverissa (vain hiirellä). */
+.kuvapino > div { transition: transform 300ms var(--eo); }
+@media (hover: hover) and (pointer: fine) {
+  .tulosrivi:hover .kuvapino > div:nth-child(1) { transform: rotate(-12deg) translate(-28px, 6px) !important; }
+  .tulosrivi:hover .kuvapino > div:nth-child(2) { transform: rotate(9deg) translate(26px, -4px) !important; }
+  .tulosrivi:hover .kuvapino > div:nth-child(3) { transform: rotate(0deg) translateY(-8px) !important; }
+}
+
+/* Luovan työn karuselli: vedettävä. */
+.raide { cursor: grab; touch-action: pan-y; user-select: none; }
+.raide.vetaa { cursor: grabbing; }
+.raide img { pointer-events: none; }
+.raide.liukuu { transition: transform 600ms var(--eo); }
+.nu { cursor: pointer; }
+
+/* Footerin sanamerkki nousee sivun pohjalta. */
+html.liike .pohjalta { clip-path: inset(100% 0 0 0); transform: translateY(25%);
+  transition: clip-path 1100ms var(--eo), transform 1100ms var(--eo); }
+html.liike .on .pohjalta { clip-path: inset(0 0 0 0); transform: none; }
+
+</style>
 </head>
 <body>
 <main class="sivu">
@@ -55,10 +130,10 @@
 <p class="h2" style="max-width:980px;">Yhdistämme strategian, luovan työn ja analytiikan, jotta markkinointinne tuo kauppaa eikä pelkkiä klikkejä.</p></div></section><style>@keyframes lognauha{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){.lognauha{animation:none!important}}</style><div style="margin-top:0px;overflow:hidden;border-top:1px solid #d6d9df;border-bottom:1px solid #d6d9df;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);"><div class="lognauha" style="display:flex;width:max-content;animation:lognauha 64s linear infinite;"><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><span class="s">Google Premier Partner, top 3 %</span></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/beamex.png" alt="Beamex" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:170px;height:170px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/snellman.png" alt="Snellman" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100px;height:100px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/hartwall.png" alt="Hartwall" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:160px;height:160px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/mirka.png" alt="Mirka" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:160px;height:160px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/op.png" alt="OP" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/mutti.png" alt="Mutti" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/pentik.png" alt="Pentik" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/dermosil.png" alt="Dermosil" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:130px;height:auto;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/friends-and-brgrs.png" alt="Friends & Brgrs" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/canon.svg" alt="Canon" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:auto;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/grillkung.png" alt="Grillkung" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:64px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/sonnen.svg" alt="sonnen" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:130px;height:auto;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/valio-aimo.svg" alt="Valio Aimo" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:auto;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/electrolux-professional.svg" alt="Electrolux Professional" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:auto;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/alko.svg" alt="Alko" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:56px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><span class="s">Google Premier Partner, top 3 %</span></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/beamex.png" alt="Beamex" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:170px;height:170px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/snellman.png" alt="Snellman" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100px;height:100px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/hartwall.png" alt="Hartwall" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:160px;height:160px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/mirka.png" alt="Mirka" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:160px;height:160px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/op.png" alt="OP" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/mutti.png" alt="Mutti" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/pentik.png" alt="Pentik" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/dermosil.png" alt="Dermosil" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:130px;height:auto;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/friends-and-brgrs.png" alt="Friends & Brgrs" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/canon.svg" alt="Canon" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:auto;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/grillkung.png" alt="Grillkung" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:64px;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/sonnen.svg" alt="sonnen" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:130px;height:auto;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/valio-aimo.svg" alt="Valio Aimo" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:auto;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/electrolux-professional.svg" alt="Electrolux Professional" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:auto;filter:grayscale(1);opacity:.85;"></div><div style="flex:none;width:200px;height:104px;display:grid;place-items:center;padding:0 10px;border-left:1px solid #d6d9df;text-align:center;overflow:hidden;position:relative;"><img src="assets/alko.svg" alt="Alko" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:56px;filter:grayscale(1);opacity:.85;"></div></div></div><section style="padding:160px 0 144px;"><div class="in">
 <h2 class="h2">Mistä teidän kasvunne tulee?</h2>
 <div style="display:grid;grid-template-columns:628px 628px;gap:24px;margin-top:64px;">
-<a style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:660px;border-radius:12px;overflow:hidden;color:#fff;background:#2a2e35 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIHZpZXdCb3g9IjAgMCAxMjgwIDEzNDQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNzAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1YjYxNmMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyYTJlMzUiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iNjQwLjAiIGN5PSI2NzIuMCIgcj0iMTIwIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjE2KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI2NDAuMCIgY3k9IjY3Mi4wIiByPSIyNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMTYpIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjY0MC4wIiBjeT0iNjcyLjAiIHI9IjQyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LC4xNikiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iNjQwLjAiIGN5PSI2NzIuMCIgcj0iNjAwIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjE2KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI2NDAuMCIgY3k9IjY3Mi4wIiByPSI4MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMTYpIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvc3ZnPg==) no-repeat;background-size:1280px 1344px;background-position:-0px -0px;"><div style="position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(180deg,rgba(17,20,24,0),rgba(17,20,24,.6));"></div><div style="position:relative;display:flex;flex-direction:column;padding:40px 40px 32px;"><h3 class="h3">Teollisuus ja B2B</h3><p class="p" style="margin-top:8px;max-width:480px;color:#d5d8dd;">Liidejä, jotka johtavat kauppaan, ja myyntiä, jonka voi jäljittää markkinointiin.</p><p class="d" style="margin-top:40px;">10 x</p><p class="s" style="margin-top:10px;color:#d5d8dd;">enemmän liidejä, Nooga</p><ul style="list-style:none;padding:0;padding-top:32px;"><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Liidit, jotka myynti hyväksyy</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Kasvu uusille markkinoille</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">B2B-verkkosivu myyntikoneeksi</li></ul></div></a>
-<a style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:660px;border-radius:12px;overflow:hidden;color:#fff;background:#2a2e35 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIHZpZXdCb3g9IjAgMCAxMjgwIDEzNDQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNzAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1YjYxNmMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyYTJlMzUiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iNjQwLjAiIGN5PSI2NzIuMCIgcj0iMTIwIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjE2KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI2NDAuMCIgY3k9IjY3Mi4wIiByPSIyNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMTYpIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjY0MC4wIiBjeT0iNjcyLjAiIHI9IjQyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LC4xNikiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iNjQwLjAiIGN5PSI2NzIuMCIgcj0iNjAwIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjE2KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI2NDAuMCIgY3k9IjY3Mi4wIiByPSI4MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMTYpIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvc3ZnPg==) no-repeat;background-size:1280px 1344px;background-position:-652px -0px;"><div style="position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(180deg,rgba(17,20,24,0),rgba(17,20,24,.6));"></div><div style="position:relative;display:flex;flex-direction:column;padding:40px 40px 32px;"><h3 class="h3">Kuluttajabrändit</h3><p class="p" style="margin-top:8px;max-width:480px;color:#d5d8dd;">Myyntiä, joka on kannattavaa eikä nojaa pelkkiin mainoseuroihin.</p><p class="d" style="margin-top:40px;">+88 %</p><p class="s" style="margin-top:10px;color:#d5d8dd;">myyntikate, Grillkung</p><ul style="list-style:none;padding:0;padding-top:32px;"><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Lanseeraus, joka myy</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Markkinaosuus näkyviin</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Ruoka- ja reseptisisällöt</li></ul></div></a>
-<a style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:660px;border-radius:12px;overflow:hidden;color:#fff;background:#2a2e35 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIHZpZXdCb3g9IjAgMCAxMjgwIDEzNDQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNzAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1YjYxNmMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyYTJlMzUiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iNjQwLjAiIGN5PSI2NzIuMCIgcj0iMTIwIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjE2KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI2NDAuMCIgY3k9IjY3Mi4wIiByPSIyNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMTYpIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjY0MC4wIiBjeT0iNjcyLjAiIHI9IjQyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LC4xNikiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iNjQwLjAiIGN5PSI2NzIuMCIgcj0iNjAwIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjE2KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI2NDAuMCIgY3k9IjY3Mi4wIiByPSI4MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMTYpIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvc3ZnPg==) no-repeat;background-size:1280px 1344px;background-position:-0px -684px;"><div style="position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(180deg,rgba(17,20,24,0),rgba(17,20,24,.6));"></div><div style="position:relative;display:flex;flex-direction:column;padding:40px 40px 32px;"><h3 class="h3">Verkkokauppa</h3><p class="p" style="margin-top:8px;max-width:480px;color:#d5d8dd;"><span class="tt" style="color:#fff;">TÄYTTÖ: tilannelause</span></p><p class="d" style="margin-top:40px;">+200 %</p><p class="s" style="margin-top:10px;color:#d5d8dd;">verkkokaupan liikevaihto, WellO2</p><ul style="list-style:none;padding:0;padding-top:32px;"><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Kannattava kasvu</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Kasvu Pohjoismaihin</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Ennustaminen ja Aktio</li></ul></div></a>
-<a style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:660px;border-radius:12px;overflow:hidden;color:#fff;background:#2a2e35 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIHZpZXdCb3g9IjAgMCAxMjgwIDEzNDQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNzAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1YjYxNmMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyYTJlMzUiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iNjQwLjAiIGN5PSI2NzIuMCIgcj0iMTIwIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjE2KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI2NDAuMCIgY3k9IjY3Mi4wIiByPSIyNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMTYpIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjY0MC4wIiBjeT0iNjcyLjAiIHI9IjQyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LC4xNikiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iNjQwLjAiIGN5PSI2NzIuMCIgcj0iNjAwIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjE2KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI2NDAuMCIgY3k9IjY3Mi4wIiByPSI4MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMTYpIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvc3ZnPg==) no-repeat;background-size:1280px 1344px;background-position:-652px -684px;"><div style="position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(180deg,rgba(17,20,24,0),rgba(17,20,24,.6));"></div><div style="position:relative;display:flex;flex-direction:column;padding:40px 40px 32px;"><h3 class="h3">Tekoälyhaku</h3><p class="p" style="margin-top:8px;max-width:480px;color:#d5d8dd;">Näkyykö brändinne, kun asiakkaanne kysyy tekoälyltä?</p><p class="d" style="margin-top:40px;"><span class="tt" style="color:#fff;">luku</span></p><p class="s" style="margin-top:10px;color:#d5d8dd;"><span class="tt" style="color:#fff;">TÄYTTÖ: Generon oma näkyvyys</span></p><ul style="list-style:none;padding:0;padding-top:32px;"><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Näkyvyys tekoälyhaussa</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Mainonta ChatGPT:ssä</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.22);">Oma GPT yrityksen käyttöön</li></ul></div></a>
+<a style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:660px;border-radius:12px;overflow:hidden;color:#111418;background:#efc3c0 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIHZpZXdCb3g9IjAgMCAxMjgwIDEzNDQiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJwIiBjeD0iMjglIiBjeT0iMzAlIiByPSI1NSUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2U4OWNjYiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjZWViMGNjIiBzdG9wLW9wYWNpdHk9Ii43NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YyYzljZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJvIiBjeD0iNzglIiBjeT0iODQlIiByPSI2MCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2Q5NjkzZiIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZTA4YTY0IiBzdG9wLW9wYWNpdHk9Ii44NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2VhYjBhMCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJ2IiBjeD0iOTYlIiBjeT0iNiUiIHI9IjQ1JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjZlNmRmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjZlNmRmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIyJSIgY3k9Ijk4JSIgcj0iNDAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmNGRmZDMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNGRmZDMiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9Im4iIHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIuOSIgbnVtT2N0YXZlcz0iMiIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz48ZmVDb21wb25lbnRUcmFuc2Zlcj48ZmVGdW5jQSB0eXBlPSJ0YWJsZSIgdGFibGVWYWx1ZXM9IjAgLjIyIi8+PC9mZUNvbXBvbmVudFRyYW5zZmVyPjwvZmlsdGVyPgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIGZpbGw9IiNlZmMzYzAiLz4KPHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iMTM0NCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWxsPSJ1cmwoI28pIi8+CjxyZWN0IHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIGZpbGw9InVybCgjdikiLz4KPHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iMTM0NCIgZmlsbD0idXJsKCN3KSIvPgo8cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWx0ZXI9InVybCgjbikiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTpvdmVybGF5Ii8+Cjwvc3ZnPgo=) no-repeat;background-size:1280px 1344px;background-position:-0px -0px;"><div style="position:relative;display:flex;flex-direction:column;padding:40px 40px 32px;"><h3 class="h3">Teollisuus ja B2B</h3><p class="p" style="margin-top:8px;max-width:480px;">Liidejä, jotka johtavat kauppaan, ja myyntiä, jonka voi jäljittää markkinointiin.</p><p class="d" style="margin-top:40px;">10 x</p><p class="s" style="margin-top:10px;">enemmän liidejä, Nooga</p><ul style="list-style:none;padding:0;padding-top:32px;"><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Liidit, jotka myynti hyväksyy</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Kasvu uusille markkinoille</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">B2B-verkkosivu myyntikoneeksi</li></ul></div></a>
+<a style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:660px;border-radius:12px;overflow:hidden;color:#111418;background:#efc3c0 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIHZpZXdCb3g9IjAgMCAxMjgwIDEzNDQiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJwIiBjeD0iMjglIiBjeT0iMzAlIiByPSI1NSUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2U4OWNjYiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjZWViMGNjIiBzdG9wLW9wYWNpdHk9Ii43NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YyYzljZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJvIiBjeD0iNzglIiBjeT0iODQlIiByPSI2MCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2Q5NjkzZiIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZTA4YTY0IiBzdG9wLW9wYWNpdHk9Ii44NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2VhYjBhMCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJ2IiBjeD0iOTYlIiBjeT0iNiUiIHI9IjQ1JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjZlNmRmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjZlNmRmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIyJSIgY3k9Ijk4JSIgcj0iNDAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmNGRmZDMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNGRmZDMiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9Im4iIHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIuOSIgbnVtT2N0YXZlcz0iMiIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz48ZmVDb21wb25lbnRUcmFuc2Zlcj48ZmVGdW5jQSB0eXBlPSJ0YWJsZSIgdGFibGVWYWx1ZXM9IjAgLjIyIi8+PC9mZUNvbXBvbmVudFRyYW5zZmVyPjwvZmlsdGVyPgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIGZpbGw9IiNlZmMzYzAiLz4KPHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iMTM0NCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWxsPSJ1cmwoI28pIi8+CjxyZWN0IHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIGZpbGw9InVybCgjdikiLz4KPHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iMTM0NCIgZmlsbD0idXJsKCN3KSIvPgo8cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWx0ZXI9InVybCgjbikiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTpvdmVybGF5Ii8+Cjwvc3ZnPgo=) no-repeat;background-size:1280px 1344px;background-position:-652px -0px;"><div style="position:relative;display:flex;flex-direction:column;padding:40px 40px 32px;"><h3 class="h3">Kuluttajabrändit</h3><p class="p" style="margin-top:8px;max-width:480px;">Myyntiä, joka on kannattavaa eikä nojaa pelkkiin mainoseuroihin.</p><p class="d" style="margin-top:40px;">+88 %</p><p class="s" style="margin-top:10px;">myyntikate, Grillkung</p><ul style="list-style:none;padding:0;padding-top:32px;"><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Lanseeraus, joka myy</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Markkinaosuus näkyviin</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Ruoka- ja reseptisisällöt</li></ul></div></a>
+<a style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:660px;border-radius:12px;overflow:hidden;color:#111418;background:#efc3c0 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIHZpZXdCb3g9IjAgMCAxMjgwIDEzNDQiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJwIiBjeD0iMjglIiBjeT0iMzAlIiByPSI1NSUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2U4OWNjYiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjZWViMGNjIiBzdG9wLW9wYWNpdHk9Ii43NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YyYzljZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJvIiBjeD0iNzglIiBjeT0iODQlIiByPSI2MCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2Q5NjkzZiIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZTA4YTY0IiBzdG9wLW9wYWNpdHk9Ii44NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2VhYjBhMCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJ2IiBjeD0iOTYlIiBjeT0iNiUiIHI9IjQ1JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjZlNmRmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjZlNmRmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIyJSIgY3k9Ijk4JSIgcj0iNDAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmNGRmZDMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNGRmZDMiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9Im4iIHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIuOSIgbnVtT2N0YXZlcz0iMiIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz48ZmVDb21wb25lbnRUcmFuc2Zlcj48ZmVGdW5jQSB0eXBlPSJ0YWJsZSIgdGFibGVWYWx1ZXM9IjAgLjIyIi8+PC9mZUNvbXBvbmVudFRyYW5zZmVyPjwvZmlsdGVyPgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIGZpbGw9IiNlZmMzYzAiLz4KPHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iMTM0NCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWxsPSJ1cmwoI28pIi8+CjxyZWN0IHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIGZpbGw9InVybCgjdikiLz4KPHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iMTM0NCIgZmlsbD0idXJsKCN3KSIvPgo8cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWx0ZXI9InVybCgjbikiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTpvdmVybGF5Ii8+Cjwvc3ZnPgo=) no-repeat;background-size:1280px 1344px;background-position:-0px -684px;"><div style="position:relative;display:flex;flex-direction:column;padding:40px 40px 32px;"><h3 class="h3">Verkkokauppa</h3><p class="p" style="margin-top:8px;max-width:480px;"><span class="tt">TÄYTTÖ: tilannelause</span></p><p class="d" style="margin-top:40px;">+200 %</p><p class="s" style="margin-top:10px;">verkkokaupan liikevaihto, WellO2</p><ul style="list-style:none;padding:0;padding-top:32px;"><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Kannattava kasvu</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Kasvu Pohjoismaihin</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Ennustaminen ja Aktio</li></ul></div></a>
+<a style="position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:660px;border-radius:12px;overflow:hidden;color:#111418;background:#efc3c0 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIHZpZXdCb3g9IjAgMCAxMjgwIDEzNDQiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJwIiBjeD0iMjglIiBjeT0iMzAlIiByPSI1NSUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2U4OWNjYiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjZWViMGNjIiBzdG9wLW9wYWNpdHk9Ii43NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YyYzljZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJvIiBjeD0iNzglIiBjeT0iODQlIiByPSI2MCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2Q5NjkzZiIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZTA4YTY0IiBzdG9wLW9wYWNpdHk9Ii44NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2VhYjBhMCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJ2IiBjeD0iOTYlIiBjeT0iNiUiIHI9IjQ1JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjZlNmRmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjZlNmRmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIyJSIgY3k9Ijk4JSIgcj0iNDAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmNGRmZDMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNGRmZDMiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9Im4iIHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIuOSIgbnVtT2N0YXZlcz0iMiIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz48ZmVDb21wb25lbnRUcmFuc2Zlcj48ZmVGdW5jQSB0eXBlPSJ0YWJsZSIgdGFibGVWYWx1ZXM9IjAgLjIyIi8+PC9mZUNvbXBvbmVudFRyYW5zZmVyPjwvZmlsdGVyPgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIGZpbGw9IiNlZmMzYzAiLz4KPHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iMTM0NCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWxsPSJ1cmwoI28pIi8+CjxyZWN0IHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjEzNDQiIGZpbGw9InVybCgjdikiLz4KPHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iMTM0NCIgZmlsbD0idXJsKCN3KSIvPgo8cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSIxMzQ0IiBmaWx0ZXI9InVybCgjbikiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTpvdmVybGF5Ii8+Cjwvc3ZnPgo=) no-repeat;background-size:1280px 1344px;background-position:-652px -684px;"><div style="position:relative;display:flex;flex-direction:column;padding:40px 40px 32px;"><h3 class="h3">Tekoälyhaku</h3><p class="p" style="margin-top:8px;max-width:480px;">Näkyykö brändinne, kun asiakkaanne kysyy tekoälyltä?</p><p class="d" style="margin-top:40px;"><span class="tt">luku</span></p><p class="s" style="margin-top:10px;"><span class="tt">TÄYTTÖ: Generon oma näkyvyys</span></p><ul style="list-style:none;padding:0;padding-top:32px;"><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Näkyvyys tekoälyhaussa</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Mainonta ChatGPT:ssä</li><li class="p arr" style="padding:10px 0;border-top:1px solid rgba(17,20,24,.22);">Oma GPT yrityksen käyttöön</li></ul></div></a>
 </div></div></section><section style="padding:128px 0 160px;overflow:hidden;"><div class="in">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;"><p class="mega" style="margin-left:-12px;">Palvelut</p></div>
 <div style="display:grid;grid-template-columns:8fr 4fr;gap:24px;align-items:end;margin-top:96px;">
@@ -191,6 +266,223 @@
 /* Kapeammalla näytöllä 1440 px:n sivu skaalataan mahtumaan (prototyyppi, ei responsiivinen). */
 function sovita(){var k=Math.min(1,window.innerWidth/1440);document.querySelector('.sivu').style.zoom=k;}
 sovita();window.addEventListener('resize',sovita);
+</script>
+<script>
+/* Etusivun liikekerros (Olli 14.12.2026: "Kyllä, toteuta"). Vain GitHub Pages -versiossa.
+   Osiot tunnistetaan otsikoista, koska sivu generoidaan kankaalta eikä merkintää muokata käsin.
+   Vähennetyssä liikkeessä mikään ei liiku: sivu näkyy valmiina (karuselli toimii silti napeilla ja vetämällä). */
+(function () {
+  var hiljaa = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sivu = document.querySelector('.sivu');
+  if (!sivu) return;
+  if (!hiljaa) document.documentElement.classList.add('liike');
+
+  var osiot = [].slice.call(sivu.querySelectorAll('section'));
+  function osio(teksti) { return osiot.find(function (s) { return s.textContent.indexOf(teksti) >= 0; }); }
+  function kaikki(juuri, sel) { return juuri ? [].slice.call(juuri.querySelectorAll(sel)) : []; }
+  function merkitse(lista, luokka, porras, alku) {
+    lista.forEach(function (el, i) { el.classList.add(luokka); el.style.setProperty('--v', ((alku || 0) + i * (porras || 0)) + 'ms'); });
+  }
+
+  /* Näkyviin tulo: osio saa luokan .on kerran. */
+  var havainnoi = function (el) { el && el.classList.add('on'); };
+  if ('IntersectionObserver' in window && !hiljaa) {
+    var io = new IntersectionObserver(function (rivit) {
+      rivit.forEach(function (r) { if (r.isIntersecting) { r.target.classList.add('on'); io.unobserve(r.target); } });
+    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    havainnoi = function (el) { el && io.observe(el); };
+  }
+
+  /* 1 Hero: otsikon rivit nousevat rajauksen takaa heti latauksessa. */
+  var hero = sivu.querySelector('h1');
+  if (hero) {
+    hero.innerHTML = hero.innerHTML.split(/<br\s*\/?>/i).map(function (r, i) {
+      return '<span class="rivi"><span style="--v:' + (150 + i * 120) + 'ms">' + r + '</span></span>';
+    }).join('');
+    var heroOsio = hero.closest('section');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { heroOsio.classList.add('on'); }); });
+  }
+
+  /* 2 Ingressi: sanat lukujärjestyksessä. */
+  var ingressi = osio('Yhdistämme strategian');
+  if (ingressi) {
+    var p = ingressi.querySelector('.h2');
+    p.innerHTML = p.textContent.trim().split(/\s+/).map(function (s, i) {
+      return '<span class="sana" style="--v:' + (i * 22) + 'ms">' + s + '</span>';
+    }).join(' ');
+    havainnoi(ingressi);
+  }
+
+  /* Luvut laskevat lähtötasosta tulokseen (10 x, +88 %, 6 500+ ...). */
+  function laske(el) {
+    var t = el.textContent, m = t.match(/^(\D*?)(\d[\d\s ]*\d|\d)(.*)$/);
+    if (!m || el.querySelector('.tt')) return;
+    var loppu = parseInt(m[2].replace(/[\s ]/g, ''), 10), tila = m[2].indexOf(' ') >= 0 || loppu >= 1000;
+    var muoto = function (n) { var s = String(n); return tila ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : s; };
+    el.style.fontVariantNumeric = 'tabular-nums';
+    el.textContent = m[1] + muoto(0) + m[3];
+    el._laske = function () {
+      var t0 = performance.now(), kesto = 1200;
+      (function askel(nyt) {
+        var x = Math.min(1, (nyt - t0) / kesto), e = 1 - Math.pow(1 - x, 4);
+        el.textContent = m[1] + muoto(Math.round(loppu * e)) + m[3];
+        if (x < 1) requestAnimationFrame(askel); else el.style.fontVariantNumeric = '';
+      })(t0);
+    };
+  }
+  function laskuriosio(s, sel) {
+    if (hiljaa || !s) return;
+    var luvut = kaikki(s, sel);
+    luvut.forEach(laske);
+    var io2 = new IntersectionObserver(function (rivit) {
+      rivit.forEach(function (r) { if (r.isIntersecting) { r.target._laske && r.target._laske(); io2.unobserve(r.target); } });
+    }, { threshold: 0.6 });
+    luvut.forEach(function (l) { l._laske && io2.observe(l); });
+  }
+
+  /* 3 Ovet: kortit porrastetusti, luvut laskevat, yhteinen kuva liikkuu hitaammin kuin sivu (parallaksi). */
+  var ovet = osio('Mistä teidän kasvunne tulee');
+  if (ovet) {
+    var kortit = kaikki(ovet, '.in > div > a');
+    merkitse(kortit, 'nousu', 90);
+    havainnoi(ovet);
+    laskuriosio(ovet, '.d');
+    if (!hiljaa && kortit.length) {
+      var VARA = 40, pohja = kortit.map(function (k) {
+        var bp = getComputedStyle(k).backgroundPosition.split(' ').map(parseFloat);
+        var bs = getComputedStyle(k).backgroundSize.split(' ').map(parseFloat);
+        k.style.backgroundSize = (bs[0] + 2 * VARA) + 'px ' + (bs[1] + 2 * VARA) + 'px';
+        return bp;
+      });
+      var siirra = function () {
+        var r = ovet.getBoundingClientRect(), h = window.innerHeight;
+        var p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - h / 2) / (h / 2 + r.height / 2)));
+        kortit.forEach(function (k, i) {
+          k.style.backgroundPosition = (pohja[i][0] - VARA) + 'px ' + (pohja[i][1] - VARA + p * 32) + 'px';
+        });
+      };
+      window.addEventListener('scroll', function () { requestAnimationFrame(siirra); }, { passive: true });
+      siirra();
+    }
+  }
+
+  /* 4 Palvelut: jättisana nousee, kaavio piirtyy ja piste tulee viimeisenä, rivit avautuvat pinosta. */
+  var palv = osio('Tavoittelemme sitä');
+  if (palv) {
+    var mega = palv.querySelector('.mega');
+    mega && (mega.classList.add('maski'), havainnoi(mega.parentElement));  /* rajattua elementtiä ei voi havainnoida itseään */
+    var kaavio = palv.querySelector('svg path.draw') && palv.querySelector('svg path.draw').closest('div');
+    if (kaavio) { kaavio.style.setProperty('--v', '200ms'); havainnoi(kaavio); }
+    var otsikko = palv.querySelector('h2');
+    otsikko && havainnoi(otsikko.parentElement);
+    var rivit = kaikki(palv, 'a.h2').map(function (a) { return a.parentElement; });
+    rivit.forEach(function (r, i) { r.classList.add('nousu'); r.style.setProperty('--v', '0ms'); havainnoi(r); });
+    var pino = rivit.length ? rivit[rivit.length - 1].nextElementSibling : null;
+    if (pino) { merkitse(kaikki(pino, ':scope > div'), 'nousu', 90); havainnoi(pino); }
+  }
+
+  /* 5 Luova työ: sanat erkanevat vierittäessä, karuselli on vedettävä ja nuolet toimivat. */
+  var luova = osio('Lisää luovaa työtä');
+  if (luova) {
+    var sanat = kaikki(luova, '.mega');
+    if (!hiljaa && sanat.length === 2) {
+      var erota = function () {
+        var r = luova.getBoundingClientRect(), h = window.innerHeight;
+        var p = Math.max(0, Math.min(1, 1 - (r.top + 200) / h));
+        sanat[0].style.transform = 'translateX(' + (-48 * p) + 'px)';
+        sanat[1].style.transform = 'translateX(' + (48 * p) + 'px)';
+      };
+      window.addEventListener('scroll', function () { requestAnimationFrame(erota); }, { passive: true });
+      erota();
+    }
+    var raide = kaikki(luova, 'div').find(function (d) { return d.style.width === '2400px'; });
+    if (raide) {
+      raide.classList.add('raide');
+      var x = 0, alku = 0, ax = 0, vetaa = false;
+      var raja = function () { return -(raide.scrollWidth - raide.parentElement.clientWidth); };
+      var aseta = function (n, liu) {
+        x = Math.max(raja(), Math.min(0, n));
+        raide.classList.toggle('liukuu', !!liu);
+        raide.style.transform = 'translateX(' + x + 'px)';
+      };
+      raide.addEventListener('pointerdown', function (e) {
+        vetaa = true; alku = e.clientX; ax = x; raide.classList.add('vetaa'); raide.setPointerCapture(e.pointerId);
+      });
+      raide.addEventListener('pointermove', function (e) { if (vetaa) aseta(ax + (e.clientX - alku) / (parseFloat(sivu.style.zoom) || 1)); });
+      var irti = function () { vetaa = false; raide.classList.remove('vetaa'); };
+      raide.addEventListener('pointerup', irti); raide.addEventListener('pointercancel', irti);
+      raide.addEventListener('click', function (e) { if (Math.abs(x - ax) > 4) e.preventDefault(); }, true);
+      var nuolet = kaikki(luova, '.nu');
+      nuolet[0] && nuolet[0].addEventListener('click', function () { aseta(x + 664, true); });
+      nuolet[1] && nuolet[1].addEventListener('click', function () { aseta(x - 664, true); });
+    }
+  }
+
+  /* 6 Eteneminen: portaat nousevat, porrasviiva piirtyy lähtöpisteestä tulospisteeseen. */
+  var eten = osio('Kolme askelta');
+  if (eten) {
+    var alue = eten.querySelector('svg') && eten.querySelector('svg').parentElement;
+    if (alue) {
+      var portaat = kaikki(alue, ':scope > div').filter(function (d) { return d.querySelector('h3'); });
+      merkitse(portaat, 'porras', 160);
+      var lahto = kaikki(alue, ':scope > div').find(function (d) { return !d.querySelector('h3'); });
+      lahto && (lahto.classList.add('nousu'), lahto.style.setProperty('--v', '0ms'));
+      var viiva = alue.querySelector('.draw');
+      viiva && viiva.style.setProperty('--v', '500ms');
+      var piste = alue.querySelector('.pop');
+      piste && piste.style.setProperty('--pv', '1850ms');
+      havainnoi(alue);
+    }
+  }
+
+  /* 7 Huippu: 2016 nousee rajauksen takaa, lainauskaista nousee perässä. */
+  var huippu = osio('yhteistyö alkoi');
+  if (huippu) {
+    var vuosi = huippu.querySelector('.mega');
+    vuosi && vuosi.classList.add('maski');
+    var kaista = huippu.children[1];
+    kaista && (kaista.classList.add('nousu'), kaista.style.setProperty('--v', '200ms'));
+    havainnoi(huippu.children[0]); havainnoi(kaista);
+  }
+
+  /* 8 Tulokset: rivit porrastetusti, luvut laskevat, kuvapino levittyy hoverissa. */
+  var tul = osio('Asiakkaiden tulokset');
+  if (tul) {
+    var trivit = kaikki(tul, '.in > a');
+    trivit.forEach(function (r) {
+      r.classList.add('tulosrivi', 'nousu');
+      var kp = r.lastElementChild && r.lastElementChild.firstElementChild;
+      kp && kp.classList.add('kuvapino');
+      havainnoi(r);
+    });
+    laskuriosio(tul, '.d');
+  }
+
+  /* 9 Sisältöhub: kortit liukuvat oikealta. */
+  var hub = osio('Kasvun oppeja');
+  if (hub) {
+    var kortit2 = kaikki(hub, 'a').filter(function (a) { return a.style.flex.indexOf('none') === 0 || a.style.flex === '0 0 auto'; });
+    merkitse(kortit2, 'sivulta', 90);
+    havainnoi(hub);
+  }
+
+  /* 10 Loppu: alleviivaus piirtyy kartoitukseen ja piste tulee viimeisenä. */
+  var loppu = osio('Aloitetaan');
+  if (loppu) {
+    var h = loppu.querySelector('h2');
+    h && h.classList.add('nousu');
+    havainnoi(loppu.querySelector('.in > div'));
+  }
+
+  /* Varmistus: jokainen piirtyvä viiva, jota yllä ei ole kytketty, piirtyy oman kuvansa tullessa näkyviin. */
+  kaikki(sivu, '.draw, .pop').forEach(function (el) { havainnoi(el.closest('svg')); });
+
+  /* 11 Footer: sanamerkki nousee sivun pohjalta. */
+  var logot = kaikki(sivu, 'img[alt="Genero"]');
+  var iso = logot[logot.length - 1];
+  if (iso && logot.length > 1) { iso.classList.add('pohjalta'); havainnoi(iso.parentElement); }
+})();
+
 </script>
 </body>
 </html>
