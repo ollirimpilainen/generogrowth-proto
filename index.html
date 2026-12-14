@@ -263,8 +263,20 @@ html.liike .on .pohjalta { clip-path: inset(0 0 0 0); transform: none; }
 </div>
 </main>
 <script>
-/* Kapeammalla näytöllä 1440 px:n sivu skaalataan mahtumaan (prototyyppi, ei responsiivinen). */
-function sovita(){var k=Math.min(1,window.innerWidth/1440);document.querySelector('.sivu').style.zoom=k;}
+/* Kapeammalla näytöllä 1440 px:n sivu skaalataan mahtumaan (prototyyppi, ei responsiivinen).
+   Olli 14.12.: "viewport height ei toimi oikein tässä ekassa blokissa": hero täyttää näkymän headerin alla
+   (kankaalla kiinteä 944 px), ja otsikko on ankkuroitu heron alareunaan, joten se näkyy kaikilla ikkunakorkeuksilla.
+   Alaraja 640 px, jotta kaksirivinen otsikko mahtuu aina. */
+function sovita(){
+  var sivu=document.querySelector('.sivu'), k=Math.min(1,window.innerWidth/1440);
+  sivu.style.zoom=k;
+  var h1=sivu.querySelector('h1'), hero=h1&&h1.closest('section'), hdr=sivu.querySelector('header');
+  if(hero){
+    var yla=hdr?hdr.offsetHeight:0;
+    hero.style.height=Math.max(640,Math.round(window.innerHeight/k-yla))+'px';
+    h1.style.top='auto';h1.style.bottom='14px';
+  }
+}
 sovita();window.addEventListener('resize',sovita);
 </script>
 <script>
@@ -300,7 +312,7 @@ sovita();window.addEventListener('resize',sovita);
       return '<span class="rivi"><span style="--v:' + (150 + i * 120) + 'ms">' + r + '</span></span>';
     }).join('');
     var heroOsio = hero.closest('section');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { heroOsio.classList.add('on'); }); });
+    setTimeout(function () { heroOsio.classList.add('on'); }, 60);  /* ajastin, koska rAF ei laukea taustalla olevassa välilehdessä */
   }
 
   /* 2 Ingressi: sanat lukujärjestyksessä. */
