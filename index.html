@@ -295,9 +295,9 @@ window.GENERO_LOGO = {"kirjaimet": ["M70.7,3.2v11.5C64.7,6,55.3.6,43.1.6,18.6.6.
    tyyliin kuin graphichunters.com"; "Kyllä, rakenna"). Vain GitHub Pages -versiossa.
    Graphichuntersin rakenne (sanamerkki keskellä, ele, sanamerkki lentää paikalleen ja sivu avautuu), mutta eleenä on
    oma "viiva kertoo, piste vastaa": kasvuviiva piirtyy logon alta ja päättyy logon omaan pisteeseen.
-   1) 0 ja 0,7 s välillä sanamerkki täyttyy harmaasta mustaksi vasemmalta oikealle (lataus).
-   2) 0,65 ja 1,45 s välillä kasvuviiva piirtyy, ja piste ponnahtaa sen päähän.
-   3) 1,8 ja 2,5 s välillä logo lentää headerin logon paikalle, ja pohja liukuu ylös heron päältä.
+   1) 0 ja 0,55 s välillä sanamerkki täyttyy harmaasta mustaksi vasemmalta oikealle (lataus).
+   2) 0,5 ja 1,35 s välillä kasvuviiva piirtyy, ja piste ponnahtaa sen päähän.
+   3) 1,35 ja 2,0 s välillä logo lentää headerin logon paikalle, ja pohja liukuu ylös heron päältä.
    Joka latauksella (Olli 14.12.); klikkaus, vieritys tai näppäin ohittaa; vähennetyssä liikkeessä ei introa.
    Logon polut tulevat julkaisuskriptiltä (window.GENERO_LOGO), joten logo on sama kuin headerissa. */
 (function () {
@@ -308,8 +308,11 @@ window.GENERO_LOGO = {"kirjaimet": ["M70.7,3.2v11.5C64.7,6,55.3.6,43.1.6,18.6.6.
      kerran istunnossa. Sivu aloitetaan ylhäältä, jotta logo lentää näkyvissä olevaan headeriin. */
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   window.scrollTo(0, 0);
-  var KESTO = 2550;
-  window.__intro = 2000;                         /* liike.js: heron otsikko nousee tästä hetkestä */
+  /* Olli 14.12.: "loadin animaatio jää hieman liian pitkäksi aikaa näkyviin, hero teksti ja logo ovat hetken
+     päällekkäin". Kesto 2,55 s:sta 2,0 s:iin. Logo lähtee keskeltä heti nopeasti (ease-out) ennen kuin pohja
+     liukuu pois, ja heron otsikko nousee vasta, kun logo on headerissa, joten ne eivät ole koskaan päällekkäin. */
+  var KESTO = 2000;
+  window.__intro = 1800;                         /* liike.js: heron otsikko nousee tästä hetkestä */
 
   var EO = 'cubic-bezier(.23,1,.32,1)', EIO = 'cubic-bezier(.77,0,.175,1)';
   var VB = '0 0 567.3 135.7';
@@ -341,14 +344,14 @@ window.GENERO_LOGO = {"kirjaimet": ["M70.7,3.2v11.5C64.7,6,55.3.6,43.1.6,18.6.6.
   function a(el, kf, o) { var x = el.animate(kf, Object.assign({ fill: 'both' }, o)); anim.push(x); return x; }
 
   /* 1 täyttö */
-  a(rect, [{ width: '0px' }, { width: '567.3px' }], { duration: 700, easing: 'cubic-bezier(.65,0,.35,1)' });
+  a(rect, [{ width: '0px' }, { width: '567.3px' }], { duration: 550, easing: 'cubic-bezier(.65,0,.35,1)' });
   /* 2 viiva ja piste */
-  a(viiva, [{ strokeDashoffset: pituus }, { strokeDashoffset: 0 }], { duration: 800, delay: 650, easing: EIO });
+  a(viiva, [{ strokeDashoffset: pituus }, { strokeDashoffset: 0 }], { duration: 600, delay: 500, easing: EIO });
   a(piste, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }],
-    { duration: 380, delay: 1400, easing: EO });
+    { duration: 300, delay: 1050, easing: EO });
   /* 3 viiva pois, tagline esiin, logo headerin paikalle, pohja ylös */
-  a(viiva, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 1720, easing: 'ease' });
-  a(tagline, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1800, easing: 'ease' });
+  a(viiva, [{ opacity: 1 }, { opacity: 0 }], { duration: 180, delay: 1300, easing: 'ease' });
+  a(tagline, [{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 1350, easing: 'ease' });
 
   var hdrLogo = document.querySelector('.sivu header img');
   var l = logo.getBoundingClientRect(), h = hdrLogo ? hdrLogo.getBoundingClientRect() : null;
@@ -356,9 +359,9 @@ window.GENERO_LOGO = {"kirjaimet": ["M70.7,3.2v11.5C64.7,6,55.3.6,43.1.6,18.6.6.
     var k = h.width / l.width;
     var dx = (h.left + h.width / 2) - (l.left + l.width / 2), dy = (h.top + h.height / 2) - (l.top + l.height / 2);
     a(logo, [{ transform: 'none' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }],
-      { duration: 700, delay: 1800, easing: EIO });
+      { duration: 550, delay: 1350, easing: EO });
   }
-  a(pohja, [{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], { duration: 700, delay: 1800, easing: EIO });
+  a(pohja, [{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], { duration: 550, delay: 1450, easing: EIO });
 
   var valmis = false;
   function lopeta() {
