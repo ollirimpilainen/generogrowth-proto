@@ -645,6 +645,9 @@ window.GENERO_LOGO = {"kirjaimet": ["M70.7,3.2v11.5C64.7,6,55.3.6,43.1.6,18.6.6.
 
   /* Varmistus: jokainen piirtyvä viiva, jota yllä ei ole kytketty, piirtyy oman kuvansa tullessa näkyviin. */
   kaikki(sivu, '.draw, .pop').forEach(function (el) { havainnoi(el.closest('svg')); });
+  /* Olli 14.12.: "nyt tuosta jäi puuttumaan otsikot". Kaavion nimet ovat svg:n sisaruksia, eivät sen sisällä,
+     joten häivytettävän elementin oma vanhempi havainnoidaan erikseen. */
+  kaikki(sivu, '.haivy').forEach(function (el) { havainnoi(el.parentElement); });
 
   /* 11 Footer: sanamerkki nousee sivun pohjalta. */
   var logot = kaikki(sivu, 'img[alt="Genero"]');
