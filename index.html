@@ -43,6 +43,21 @@ html.liike .rivi > span { display: inline-block; transform: translateY(110%);
   transition: transform 900ms var(--eo) var(--v, 0ms); }
 html.liike .on .rivi > span { transform: none; }
 
+/* Reitit heron alla: yläviiva piirtyy vasemmalta oikealle, teksti nousee viivan perässä (--v = porrastus).
+   Nuoli siirtyy hoverissa kohti kohdetta. */
+html.liike .reitti { position: relative; border-top-color: transparent !important; }
+html.liike .reitti::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: var(--viiva, currentColor); transform: scaleX(0); transform-origin: left center;
+  transition: transform 900ms var(--eio) var(--v, 0ms); }
+html.liike .on .reitti::before { transform: none; }
+html.liike .reitti > * { opacity: 0; transform: translateY(16px);
+  transition: opacity 600ms var(--eo) calc(var(--v, 0ms) + 300ms), transform 900ms var(--eo) calc(var(--v, 0ms) + 300ms); }
+html.liike .on .reitti > * { opacity: 1; transform: none; }
+html.liike .reitti .arr::after { display: inline-block; transition: transform 300ms var(--eo); }
+@media (hover: hover) and (pointer: fine) {
+  html.liike .reitti:hover .arr::after { transform: translateX(6px); }
+}
+
 /* Ingressin sanat tulevat esiin lukujärjestyksessä. */
 html.liike .sana { display: inline-block; opacity: 0; transform: translateY(.35em);
   transition: opacity 600ms var(--eo) var(--v, 0ms), transform 600ms var(--eo) var(--v, 0ms); }
@@ -403,6 +418,19 @@ window.GENERO_LOGO = {"kirjaimet": ["M70.7,3.2v11.5C64.7,6,55.3.6,43.1.6,18.6.6.
     havainnoi = function (el) { el && io.observe(el); };
   }
 
+  /* 1b Reitit heron alla (Olli 14.12.: "lisää reittinauhaan liike samaan tyyliin kuin muihin osioihin").
+     Viiva kertoo: kunkin reitin yläviiva piirtyy vasemmalta oikealle porrastetusti, ja teksti nousee viivan perässä.
+     Nauha odottaa heron otsikkoa: jos se näkyy jo latauksessa, se alkaa vasta otsikon rivien jälkeen. */
+  var reititNav = sivu.querySelector('nav[aria-label="Mistä teidän kasvunne tulee?"]');
+  var reitit = reititNav ? kaikki(reititNav, '.in > a') : [];
+  reitit.forEach(function (r) { r.style.setProperty('--viiva', getComputedStyle(r).borderTopColor); });
+  merkitse(reitit, 'reitti', 90);   /* piiloon heti latauksessa, ettei nauha välähdä ennen liikettä */
+  var reititAlkuun = function () {
+    if (!reititNav) return;
+    if (reititNav.getBoundingClientRect().top < window.innerHeight) merkitse(reitit, 'reitti', 90, 450);
+    havainnoi(reititNav);
+  };
+
   /* 1 Hero: otsikon rivit nousevat rajauksen takaa heti latauksessa. */
   var hero = sivu.querySelector('h1');
   if (hero) {
@@ -410,10 +438,10 @@ window.GENERO_LOGO = {"kirjaimet": ["M70.7,3.2v11.5C64.7,6,55.3.6,43.1.6,18.6.6.
       return '<span class="rivi"><span style="--v:' + (150 + i * 120) + 'ms">' + r + '</span></span>';
     }).join('');
     var heroOsio = hero.closest('section');
-    var heroOn = function () { heroOsio.classList.add('on'); };
+    var heroOn = function () { if (heroOsio.classList.contains('on')) return; heroOsio.classList.add('on'); reititAlkuun(); };
     var heroAjastin = setTimeout(heroOn, window.__intro || 60);   /* intro.js asettaa __intro, kun intro näytetään */
     window.__introOhitettu = function () { clearTimeout(heroAjastin); heroOn(); };  /* ajastin, koska rAF ei laukea taustalla olevassa välilehdessä */
-  }
+  } else reititAlkuun();
 
   /* 2 Ingressi: sanat lukujärjestyksessä. */
   var ingressi = osio('Markkinointia, jonka näkee');
