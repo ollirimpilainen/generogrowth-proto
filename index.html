@@ -81,6 +81,10 @@ html.liike .pohjalta { clip-path: inset(100% 0 0 0); transform: translateY(25%);
   transition: clip-path 1100ms var(--eo), transform 1100ms var(--eo); }
 html.liike .on .pohjalta { clip-path: inset(0 0 0 0); transform: none; }
 
+/* Palvelurivien pino (Graphichunters, Services): kierto oikean yläkulman ympäri, varjo tummentaa pinon alempia rivejä. */
+.pinorivi { position: relative; transform-origin: 100% 0; will-change: transform; }
+.pinovarjo { position: absolute; inset: 0; background: #111418; opacity: 0; pointer-events: none; }
+
 </style>
 </head>
 <body>
@@ -368,7 +372,7 @@ sovita();window.addEventListener('resize',sovita);
     }
   }
 
-  /* 4 Palvelut: jättisana nousee, kaavio piirtyy ja piste tulee viimeisenä, rivit avautuvat pinosta. */
+  /* 4 Palvelut: jättisana nousee, kaavio piirtyy ja piste tulee viimeisenä, rivit aukeavat pinosta vierityksen tahdissa. */
   var palv = osio('Tavoittelemme sitä');
   if (palv) {
     var mega = palv.querySelector('.mega');
@@ -377,10 +381,34 @@ sovita();window.addEventListener('resize',sovita);
     if (kaavio) { kaavio.style.setProperty('--v', '200ms'); havainnoi(kaavio); }
     var otsikko = palv.querySelector('h2');
     otsikko && havainnoi(otsikko.parentElement);
+    /* Olli 14.12.: "tämä blokki ei protossa animoidu ollenkaan niin kuin refessä" (Graphichunters, Services).
+       Kuten refessä: rivit ovat aluksi pinona ensimmäisen rivin päällä, jokainen alempi kiertyneenä oikean yläkulmansa
+       ympäri 5° enemmän kuin edellinen ja tummempana, ja pino aukeaa suoriksi riveiksi vierityksen tahdissa (scrub).
+       Aukeaminen alkaa, kun listan yläreuna on 90 %:n kohdalla näkymää, ja on valmis 15 %:n kohdalla. */
     var rivit = kaikki(palv, 'a.h2').map(function (a) { return a.parentElement; });
-    rivit.forEach(function (r, i) { r.classList.add('nousu'); r.style.setProperty('--v', '0ms'); havainnoi(r); });
-    var pino = rivit.length ? rivit[rivit.length - 1].nextElementSibling : null;
-    if (pino) { merkitse(kaikki(pino, ':scope > div'), 'nousu', 90); havainnoi(pino); }
+    if (!hiljaa && rivit.length > 1) {
+      var n = rivit.length, varjot = [];
+      rivit.forEach(function (r, i) {
+        r.classList.add('pinorivi');
+        r.style.zIndex = String(n - i);
+        if (!r.style.background) r.style.background = '#fff';
+        var v = document.createElement('div'); v.className = 'pinovarjo'; r.appendChild(v); varjot.push(v);
+      });
+      var vali = rivit.map(function (r) { return r.offsetTop - rivit[0].offsetTop; });
+      var avaa = function () {
+        var h = window.innerHeight, t = rivit[0].getBoundingClientRect().top;
+        var p = Math.max(0, Math.min(1, (0.9 * h - t) / (0.75 * h)));
+        var k = 1 - p;
+        rivit.forEach(function (r, i) {
+          if (!i) return;
+          r.style.transform = k ? 'translateY(' + (-vali[i] * k).toFixed(1) + 'px) rotate(' + (-5 * i * k).toFixed(2) + 'deg)' : '';
+          varjot[i].style.opacity = (0.15 * i * k).toFixed(3);
+        });
+      };
+      window.addEventListener('scroll', function () { requestAnimationFrame(avaa); }, { passive: true });
+      window.addEventListener('resize', avaa);
+      avaa();
+    }
   }
 
   /* 5 Luova työ: sanat erkanevat vierittäessä, karuselli on vedettävä ja nuolet toimivat. */
