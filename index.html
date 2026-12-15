@@ -63,6 +63,11 @@ html.liike .sana { display: inline-block; opacity: 0; transform: translateY(.35e
   transition: opacity 600ms var(--eo) var(--v, 0ms), transform 600ms var(--eo) var(--v, 0ms); }
 html.liike .on .sana { opacity: 1; transform: none; }
 
+/* Ingressin viiva piirtyy vasemmalta (vain transform), piste syttyy päähän (.pop). */
+html.liike .viiva { transform: scaleX(0); transform-origin: left center;
+  transition: transform 1200ms var(--eio) var(--v, 300ms); }
+html.liike .on .viiva { transform: none; }
+
 /* Viiva piirtyy, piste tulee viimeisenä (kankaan latausanimaatio korvataan näkyviin tulolla). */
 html.liike .draw { animation: none; stroke-dashoffset: var(--l);
   transition: stroke-dashoffset 1400ms var(--eio) var(--v, 150ms); }
@@ -562,6 +567,16 @@ window.GENERO_LOGO = {"kirjaimet": ["M70.7,3.2v11.5C64.7,6,55.3.6,43.1.6,18.6.6.
         return '<span class="sana" style="--v:' + (n++ * 22) + 'ms">' + s + '</span>';
       }).join(' ');
     }).join('<br>');
+    /* Olli 15.12.: "tuo viiva pitäisi tietysti animoitua". Sanojen jälkeen viiva piirtyy vasemmalta oikealle,
+       ja sininen piste syttyy, kun viiva saavuttaa sen (viiva kertoo, piste vastaa). */
+    var viivaRivi = p.nextElementSibling;
+    if (viivaRivi && viivaRivi.getAttribute('aria-hidden') === 'true' && viivaRivi.children.length === 2) {
+      var alku = n * 22 + 250;
+      viivaRivi.children[0].classList.add('viiva');
+      viivaRivi.children[0].style.setProperty('--v', alku + 'ms');
+      viivaRivi.children[1].classList.add('pop');
+      viivaRivi.children[1].style.setProperty('--pv', (alku + 1050) + 'ms');
+    }
     havainnoi(ingressi);
   }
 
